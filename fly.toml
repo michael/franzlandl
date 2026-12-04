@@ -1,6 +1,6 @@
 # Your app's identity — uncomment and set after `fly apps create` (see README → Deploy),
 # then commit. Every fly command and data script in this checkout targets this app.
-# app = "my-site"
+app = "franzlandl"
 
 # Pick a region near you: https://fly.io/docs/reference/regions/
 primary_region = "fra"
@@ -12,7 +12,7 @@ primary_region = "fra"
   DATA_DIR = "/data"
   PROTOCOL_HEADER = "fly-forwarded-proto"
   # The site's language, such as "de"; several for translations, original first ("en,de").
-  LANGUAGES = "en"
+  LANGUAGES = "de"
 
 [deploy]
   strategy = "immediate"
