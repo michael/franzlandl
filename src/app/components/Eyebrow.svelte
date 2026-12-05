@@ -10,7 +10,7 @@
 	<div class="inline-block bg-(--muted) px-2.5 py-1" use:reveal>
 		<TextProperty
 			tag="p"
-			class="body-sm text-xs font-bold text-(--accent) uppercase"
+			class="body-sm font-bold text-(--foreground) uppercase"
 			path={[...path, 'content']}
 			placeholder="Eyebrow"
 		/>

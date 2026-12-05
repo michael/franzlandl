@@ -167,7 +167,7 @@ values such as strings and numbers in the accent, and everything else in the tex
 
 :root {
 	/* Rounded corners for controls; reference pills and popovers derive their shape from this. */
-	--button-border-radius: 3rem;
+	--button-border-radius: 0.5rem;
 	/* Rounded corners for images. */
 	--image-border-radius: 0rem;
 }
