@@ -19,6 +19,7 @@
 	import { get_app_context } from '#app/app_context.js';
 	import { site } from '#app/client_site.js';
 	import { resolve_href, normalize_href } from '#app/document_links.js';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { get_page_browser } from '#app/page_browser_context.svelte.js';
 	import { get_page_delete_dialog } from '#app/page_delete_dialog_context.svelte.js';
@@ -27,7 +28,7 @@
 	import { get_selection_node_ancestors } from '#app/app_utils.js';
 	import NodeNavigator from './NodeNavigator.svelte';
 	import { tooltip } from '#app/tooltip.js';
-	import { get_connected_app_count } from '#app/api.remote.js';
+	import { get_connected_app_count, get_live_path, get_publish_status } from '#app/api.remote.js';
 	import DisconnectAppsDialog from './DisconnectAppsDialog.svelte';
 
 	let { session, app_commands, editable, focus_canvas } = $props();
@@ -42,6 +43,7 @@
 	// How many apps are connected over MCP, fetched whenever the menu opens.
 	let connected_app_count = $state(0);
 	let disconnect_dialog_open = $state(false);
+	let publish_dialog_open = $state(false);
 	let is_mac = $state(true);
 
 	export function open_page_menu() {
@@ -118,6 +120,39 @@
 
 	// Home is served from `/` and has no editable slug.
 	let is_home_page = $derived(normalize_href(page.url, site) === '/');
+
+	// Only when the site is edited here and published elsewhere. Saving refreshes every query.
+	let publish_status = $derived(page.data.publish_origin ? get_publish_status() : null);
+	afterNavigate(({ type }) => {
+		if (type !== 'enter') void publish_status?.refresh();
+	});
+	let change_count = $derived(publish_status?.current?.change_count);
+	let publish_label = $derived.by(() => {
+		if (publish_status?.current?.running) return 'Publishing…';
+		if (publish_status?.current?.failed) return 'Publishing failed';
+		return 'Publish';
+	});
+	let publish_hint = $derived.by(() => {
+		if (change_count === 0) return 'Everything is live';
+		if (change_count)
+			return `${change_count} unpublished ${change_count === 1 ? 'change' : 'changes'}`;
+		return 'Make saved changes live';
+	});
+	let published_at = $derived(publish_status?.current?.published_at);
+	let live_path_query = $derived(
+		published_at && app.can_edit ? get_live_path(session.doc.document_id) : null
+	);
+	// A query keeps its last result, which publishing made outdated.
+	$effect(() => {
+		if (published_at) void live_path_query?.refresh();
+	});
+	// This page on the live site, at the URL it was published with. Pages that are not documents, such
+	// as Markdown pages, are not recorded, so they link to their own URL.
+	let live_url = $derived.by(() => {
+		if (!published_at || page.error) return null;
+		const path = app.can_edit ? live_path_query?.current : page.url.pathname;
+		return path ? new URL(resolve_href(path, site), page.data.publish_origin).href : null;
+	});
 
 	// The nav isn't sticky while editing, so the toolbar shows the language being edited.
 	let editing_language_name = $derived(
@@ -377,6 +412,26 @@
 			use:tooltip={{ label: `Editing ${editing_language_name}` }}>{app.language.toUpperCase()}</span
 		>
 	{/if}
+	{#if app.editing_elsewhere}
+		<!-- As tall as the buttons, so the tooltip keeps the same distance from the toolbar. -->
+		<span
+			class="pointer-events-auto inline-flex min-h-9 shrink-0 cursor-default items-center"
+			use:tooltip={{
+				label: 'Edited elsewhere. Switch to that tab, or let your colleague finish.'
+			}}
+			role="status"
+		>
+			<span
+				class="inline-flex size-7 items-center justify-center rounded-full bg-(--editing-muted) text-(--editing)"
+			>
+				<svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path d="M8 1.5L15 14H1L8 1.5Z" stroke="currentColor" stroke-linejoin="round" />
+					<path d="M8 6V9.5M8 11.5V12" stroke="currentColor" stroke-linecap="round" />
+				</svg>
+				<span class="sr-only">Edited elsewhere</span>
+			</span>
+		</span>
+	{/if}
 	{#if cancel_command && !cancel_command.disabled}
 		<button
 			class="pointer-events-auto inline-flex min-h-9 w-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-[max(0px,calc(var(--button-border-radius)-0.25rem-1px))] border-0 bg-transparent p-0 text-sm leading-5 font-medium text-(--foreground) transition-colors hover:bg-(--muted) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--editing) active:bg-(--foreground)/10 sm:w-auto sm:px-3 sm:py-2"
@@ -392,18 +447,34 @@
 		</button>
 	{/if}
 
-	{#if !app_commands.save_page.disabled}
+	{#if app.outdated}
+		<!-- Saving is blocked; the edits stay open to copy into the latest version. -->
+		<a
+			class="pointer-events-auto inline-flex min-h-9 w-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-[max(0px,calc(var(--button-border-radius)-0.25rem-1px))] border-0 bg-transparent p-0 text-sm leading-5 font-medium text-(--editing) no-underline transition-colors hover:bg-(--editing-muted) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--editing) active:bg-(--editing)/15 sm:w-auto sm:px-3 sm:py-2"
+			href={page.url.href}
+			target="_blank"
+			rel="noopener"
+			use:tooltip={{ label: 'Open in a new tab' }}
+			aria-label="Someone else saved this page. Open the latest version in a new tab."
+		>
+			<svg class="size-6 sm:hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+				<path d="M13.5 4.5H19.5V10.5M19.5 4.5L11 13" stroke="currentColor" stroke-linecap="round" />
+				<path d="M17.5 14V19.5H4.5V6.5H10" stroke="currentColor" stroke-linecap="round" />
+			</svg>
+			<span class="hidden sm:inline">Open latest</span>
+		</a>
+	{:else if !app_commands.save_page.disabled}
 		<button
 			class="pointer-events-auto inline-flex min-h-9 w-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-[max(0px,calc(var(--button-border-radius)-0.25rem-1px))] border-0 bg-transparent p-0 text-sm leading-5 font-medium text-(--editing) transition-colors hover:bg-(--editing-muted) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--editing) active:bg-(--editing)/15 sm:w-auto sm:px-3 sm:py-2"
 			onclick={() => app_commands.save_page.execute()}
-			use:tooltip={{ label: 'Save changes', keys: ['⌘', 'S'] }}
-			aria-label="Save changes"
+			use:tooltip={{ label: app.is_new ? 'Create page' : 'Save changes', keys: ['⌘', 'S'] }}
+			aria-label={app.is_new ? 'Create page' : 'Save changes'}
 		>
 			<svg class="size-6 sm:hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 				<path d="M4 3.5H16.5L20 7V20.5H4V3.5Z" stroke="currentColor" />
 				<path d="M7.5 3.5V9.5H16.5V3.5M7.5 20.5V13.5H16.5V20.5" stroke="currentColor" />
 			</svg>
-			<span class="hidden sm:inline">Save</span>
+			<span class="hidden sm:inline">{app.is_new ? 'Create' : 'Save'}</span>
 		</button>
 	{/if}
 {/snippet}
@@ -413,6 +484,19 @@
 		class="toolbar-layout pointer-events-none fixed {tw_toolbar_position} z-50 flex min-w-0 items-center gap-3"
 		style:--keyboard-inset="{keyboard_inset}px"
 	>
+		{#if app.outdated}
+			<!-- Centered and as wide as the screen allows on phones, where the toolbar is narrow. -->
+			<p
+				class="absolute bottom-full left-1/2 m-0 mb-2 flex w-max max-w-[calc(100vw-2.5rem)] -translate-x-1/2 items-center gap-2 rounded-2xl bg-(--editing) px-4 py-2 text-sm leading-5 font-medium text-(--editing-foreground) sm:right-0 sm:left-auto sm:translate-x-0 sm:whitespace-nowrap"
+				role="alert"
+			>
+				<svg class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path d="M8 1.5L15 14H1L8 1.5Z" stroke="currentColor" stroke-linejoin="round" />
+					<path d="M8 6V9.5M8 11.5V12" stroke="currentColor" stroke-linecap="round" />
+				</svg>
+				Someone else saved this page. Open the latest and copy your changes over.
+			</p>
+		{/if}
 		{#if editable && can_select_parent}
 			<div class="mobile-selection-leading shrink-0 items-center">
 				{@render selection_leading_contents()}
@@ -437,6 +521,70 @@
 							<NodeNavigator {session} {focus_canvas} />
 						</div>
 					{/if}
+				</div>
+			{/if}
+
+			{#if publish_status && !editable}
+				<!-- The whole site on this side, the page on the other. -->
+				<div class="editor-toolbar flex shrink-0 items-center gap-1 {tw_toolbar_surface}">
+					{#if live_url}
+						<a
+							class="{tw_toolbar_btn} {tw_toolbar_btn_hover}"
+							href={live_url}
+							target="_blank"
+							rel="noopener"
+							use:tooltip={{ label: `View live: ${live_url.replace(/^https?:\/\//, '')}` }}
+							aria-label="View live page"
+						>
+							<svg
+								class="size-6"
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								fill="none"
+								aria-hidden="true"
+							>
+								<circle cx="12" cy="12" r="8" stroke="currentColor" />
+								<ellipse cx="12" cy="12" rx="3.5" ry="8" stroke="currentColor" />
+								<path d="M4 12H20" stroke="currentColor" />
+							</svg>
+						</a>
+						<span class="mx-1 h-5 w-px shrink-0 bg-(--stroke) max-sm:hidden" aria-hidden="true"
+						></span>
+					{/if}
+					<button
+						class="pointer-events-auto relative inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-[max(0px,calc(var(--button-border-radius)-0.25rem-1px))] border-0 bg-transparent p-0 text-sm leading-5 font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--editing) sm:px-3 {change_count ===
+						0
+							? 'text-(--foreground)'
+							: 'text-(--editing)'} {tw_toolbar_btn_hover}"
+						onclick={() => (publish_dialog_open = true)}
+						use:tooltip={{ label: publish_hint }}
+					>
+						<span class="max-sm:sr-only"
+							>{publish_label}{#if change_count}<span
+									class="ml-1 font-mono text-xs font-normal text-(--muted-foreground)"
+									>({change_count})</span
+								>{/if}</span
+						>
+						<!-- A paper plane, with a dot when there is something to publish. -->
+						<svg
+							class="size-6 text-(--foreground) sm:hidden"
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="none"
+							aria-hidden="true"
+						>
+							<path
+								d="M19.5 4.5L4.5 10L10.5 13.5L14 19.5L19.5 4.5ZM19.5 4.5L10.5 13.5"
+								stroke="currentColor"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+						{#if change_count}
+							<span class="absolute top-1 right-1 size-2 rounded-full bg-(--editing) sm:hidden"
+							></span>
+						{/if}
+					</button>
 				</div>
 			{/if}
 
@@ -1040,6 +1188,15 @@
 			</div>
 		{/if}
 	</div>
+{/if}
+
+{#if page.data.publish_origin}
+	{@const PublishDialog = (await import('./PublishDialog.svelte')).default}
+	<PublishDialog
+		origin={page.data.publish_origin}
+		open={publish_dialog_open}
+		onclose={() => (publish_dialog_open = false)}
+	/>
 {/if}
 
 <DisconnectAppsDialog

@@ -593,7 +593,8 @@ export const document_schema = define_document_schema({
 					'squares-3-columns',
 					'squares',
 					'landscapes',
-					'compact-landscapes'
+					'compact-landscapes',
+					'carousel-1-column'
 				],
 				default: 'mixed'
 			},
@@ -625,6 +626,8 @@ export const document_schema = define_document_schema({
 					'outlined-3-columns',
 					'cards-2-columns',
 					'outlined-2-columns',
+					'boxed-3-columns',
+					'boxed-2-columns',
 					'compact',
 					'carousel-3-columns',
 					'carousel-2-columns',
@@ -666,6 +669,8 @@ export const document_schema = define_document_schema({
 					'natural-3-columns',
 					'cards-2-columns',
 					'outlined-2-columns',
+					'boxed-3-columns',
+					'boxed-2-columns',
 					'staggered',
 					'compact',
 					'carousel-3-columns',
@@ -826,7 +831,14 @@ export const document_schema = define_document_schema({
 		properties: {
 			layout: {
 				type: 'string',
-				values: ['image-right', 'image-left', 'outlined-image-right', 'outlined-image-left'],
+				values: [
+					'image-right',
+					'image-left',
+					'outlined-image-right',
+					'outlined-image-left',
+					'boxed-image-right',
+					'boxed-image-left'
+				],
 				default: 'image-right'
 			},
 			href: { type: 'string' },
@@ -847,7 +859,7 @@ export const document_schema = define_document_schema({
 	double_feature: {
 		kind: 'block',
 		properties: {
-			layout: { type: 'string', values: ['plain', 'outlined'], default: 'plain' },
+			layout: { type: 'string', values: ['plain', 'outlined', 'boxed'], default: 'plain' },
 			start: {
 				type: 'node',
 				node_types: ['double_feature_item'],

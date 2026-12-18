@@ -23,7 +23,13 @@
 	let nav_wrapper_ref: HTMLDivElement | undefined = $state();
 	let nav_height = $state(0);
 	let head_metadata = $derived(extract_page_metadata(svedit.session.doc));
-	let page_title = $derived(app.document_title ?? (head_metadata.title || 'Untitled page'));
+	// A copy keeps its original's title until edited, so its tab says it is a copy.
+	let page_title = $derived(
+		app.document_title ??
+			(app.copy_of && head_metadata.title === app.copy_of
+				? `Copy of ${app.copy_of}`
+				: head_metadata.title || 'Untitled page')
+	);
 	let page_image: Nodes['image'] = $derived(svedit.session.get([...path, 'image']));
 	let page_image_is_svg = $derived(
 		page_image?.mime_type
@@ -301,3 +307,13 @@
 		{/if}
 	</div>
 </Node>
+
+<style>
+	/* The page body's gap lines and caret stop 0.5rem short of the screen edges, right where the 8px
+	corners of a selected block end, so the corners run on into the dashed line and leave the section
+	bracket ends uncovered. Gaps inside blocks keep Svedit's small inset, so they line up with the
+	content. */
+	:global(.body-node-array > .gap-marker) {
+		--node-caret-marker-inset: 0.5rem;
+	}
+</style>

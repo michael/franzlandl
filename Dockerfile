@@ -1,7 +1,7 @@
 # syntax = docker/dockerfile:1
 
 # Pinned to an exact release; Dependabot proposes updates (.github/dependabot.yml).
-FROM node:26.13.1-slim AS base
+FROM node:26.15.0-slim AS base
 
 LABEL fly_launch_runtime="Node.js"
 
@@ -33,7 +33,7 @@ FROM dependencies AS build
 
 COPY --link . .
 
-RUN mkdir /data && pnpm build && \
+RUN mkdir /data && pnpm build && pnpm build:renderer && \
     mv /app/node_modules /build-dependencies
 
 # Final stage

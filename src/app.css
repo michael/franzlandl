@@ -49,6 +49,16 @@
 	font-display: swap;
 }
 
+/* IBM Plex Mono has no keyboard symbols, so ⌘ ⌃ ⇧ ⌥ ⎋ ⏎ ⌫ and the arrows come from Inter. */
+@font-face {
+	font-family: 'Key Symbols';
+	src: url('./fonts/InterVariable.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+2190-2193, U+2318, U+2303, U+21E7, U+2325, U+238B, U+23CE, U+232B;
+}
+
 /* Color sets: each one assigns every color token. Color set 1 is the page; sections can switch to
 another set, and everything inside follows its tokens. */
 :root,
@@ -260,6 +270,19 @@ html {
 	overflow-x: clip;
 }
 
+/* Mobile browsers still let touch pan past a clip on the root, so the editor clips its overlays
+too. Being positioned makes it their containing block, which a clip needs to reach them. */
+.svedit {
+	position: relative;
+	overflow-x: clip;
+}
+
+/* Touches go through the media controls, so holding still on media pans it instead of opening the
+iOS image menu. */
+.svedit.editable :is(img, video) {
+	-webkit-touch-callout: none;
+}
+
 /* Selection frames show the logo's corner marks instead of Svedit's outline, in the page's editing
 color over its light fill. The marks are a 4px border masked down to 8px corners. .editable outranks
 Svedit's own frame style. */
@@ -288,8 +311,8 @@ Svedit's own frame style. */
 	--font-sans: 'Mg12', 'Inter', ui-sans-serif, system-ui, sans-serif;
 	--font-serif: 'Libertinos Serif Display', ui-serif, Georgia, serif;
 	--font-mono:
-		'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
-		'Courier New', monospace;
+		'Key Symbols', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+		'Liberation Mono', 'Courier New', monospace;
 }
 
 /* Typography system */
@@ -348,7 +371,7 @@ Svedit's own frame style. */
 
 /* Defaults for each edge. Replace the utility with explicit classes for custom spacing. */
 @utility pt-block-generous {
-	@apply pt-16 sm:pt-24 lg:pt-32;
+	@apply pt-14 sm:pt-21 lg:pt-28;
 }
 
 @utility pt-block-compact {
@@ -356,11 +379,21 @@ Svedit's own frame style. */
 }
 
 @utility pb-block-generous {
-	@apply pb-16 sm:pb-24 lg:pb-32;
+	@apply pb-14 sm:pb-21 lg:pb-28;
 }
 
 @utility pb-block-compact {
 	@apply pb-6 lg:pb-8;
+}
+
+/* Gaps between the items of a grid, such as cards, images, and features side by side. They match the
+page gutters on small screens and widen on large ones, where items have room to breathe. */
+@utility gap-grid {
+	@apply gap-5 sm:gap-7 lg:gap-10;
+}
+
+@utility gap-x-grid {
+	@apply gap-x-5 sm:gap-x-7 lg:gap-x-10;
 }
 
 /* EW-specific utilities */

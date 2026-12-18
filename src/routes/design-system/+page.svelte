@@ -382,6 +382,18 @@
 					Narrower reading columns can sit inside this shared page width. Apply the side padding
 					once so adjacent blocks line up.
 				</p>
+				<p class="max-w-prose body-sm text-(--muted-foreground)">
+					Space the items of a grid, such as cards, images, and features side by side, with
+					<code
+						class="rounded border border-(--stroke) bg-(--muted) box-decoration-clone px-1 font-mono text-[0.9em] leading-4 font-normal wrap-anywhere subpixel-antialiased"
+						>gap-grid</code
+					>, or
+					<code
+						class="rounded border border-(--stroke) bg-(--muted) box-decoration-clone px-1 font-mono text-[0.9em] leading-4 font-normal wrap-anywhere subpixel-antialiased"
+						>gap-x-grid</code
+					> for columns only. It matches the side padding up to the 64rem (1024px) breakpoint and widens
+					to 2.5rem (40px) from there.
+				</p>
 			</section>
 
 			<section id="content-tracks" aria-labelledby="content-tracks-heading" class="space-y-8">
@@ -544,17 +556,17 @@
 							<tbody
 								><tr class="border-t border-(--stroke)"
 									><th scope="row" class="py-3 pr-6 text-left font-normal">Below 640px</th><td
-										class="py-3 pr-6">4rem · 64px</td
+										class="py-3 pr-6">3.5rem · 56px</td
 									><td class="py-3">1.5rem · 24px</td></tr
 								>
 								<tr class="border-t border-(--stroke)"
 									><th scope="row" class="py-3 pr-6 text-left font-normal">640px to 1023px</th><td
-										class="py-3 pr-6">6rem · 96px</td
+										class="py-3 pr-6">5.25rem · 84px</td
 									><td class="py-3">1.5rem · 24px</td></tr
 								>
 								<tr class="border-t border-(--stroke)"
 									><th scope="row" class="py-3 pr-6 text-left font-normal">1024px and above</th><td
-										class="py-3 pr-6">8rem · 128px</td
+										class="py-3 pr-6">7rem · 112px</td
 									><td class="py-3">2rem · 32px</td></tr
 								></tbody
 							>
@@ -563,8 +575,8 @@
 					<p class="max-w-prose body-sm text-(--muted-foreground)">
 						Pixel equivalents assume the default 16px root font size. Adjacent padding adds up: two
 						compact edges create a 48px gap, 64px from 1024px, always wider than the gap between
-						elements inside a block. Two generous edges create a gap of 128px on phones, 192px from
-						640px, and 256px from 1024px. Only the rows of a plain prose grid sit further apart than
+						elements inside a block. Two generous edges create a gap of 112px on phones, 168px from
+						640px, and 224px from 1024px. Only the rows of a plain prose grid sit further apart than
 						two compact edges: with nothing but whitespace between their items, they are 96px apart,
 						128px from 1024px.
 					</p>
@@ -581,7 +593,7 @@
 						<div class="border border-(--stroke)">
 							<div>
 								<div
-									class="flex h-16 items-center justify-center bg-(--muted) text-xs leading-4 text-(--muted-foreground) sm:h-24 lg:h-32"
+									class="flex h-14 items-center justify-center bg-(--muted) text-xs leading-4 text-(--muted-foreground) sm:h-21 lg:h-28"
 								>
 									Generous
 								</div>
@@ -589,7 +601,7 @@
 									<p class="body-base">Independent content</p>
 								</div>
 								<div
-									class="flex h-16 items-center justify-center bg-(--muted) text-xs leading-4 text-(--muted-foreground) sm:h-24 lg:h-32"
+									class="flex h-14 items-center justify-center bg-(--muted) text-xs leading-4 text-(--muted-foreground) sm:h-21 lg:h-28"
 								>
 									Generous
 								</div>
@@ -601,7 +613,7 @@
 						<div class="divide-y divide-(--stroke) border border-(--stroke)">
 							<div>
 								<div
-									class="flex h-16 items-center justify-center bg-(--muted) text-xs leading-4 text-(--muted-foreground) sm:h-24 lg:h-32"
+									class="flex h-14 items-center justify-center bg-(--muted) text-xs leading-4 text-(--muted-foreground) sm:h-21 lg:h-28"
 								>
 									Generous
 								</div>
@@ -639,7 +651,7 @@
 									<p class="body-base">Last block</p>
 								</div>
 								<div
-									class="flex h-16 items-center justify-center bg-(--muted) text-xs leading-4 text-(--muted-foreground) sm:h-24 lg:h-32"
+									class="flex h-14 items-center justify-center bg-(--muted) text-xs leading-4 text-(--muted-foreground) sm:h-21 lg:h-28"
 								>
 									Generous
 								</div>
@@ -949,7 +961,7 @@
 						underline the title and make the whole card clickable. Use a div and omit the underline
 						for an unlinked card. Keyboard focus uses a 2px editing-color outline with a 2px offset;
 						scroll containers use an inset outline to prevent clipping. The outlined variant frames
-						media and text in one border.
+						media and text in one border; the boxed variant fills them with the muted color.
 					</p>
 				</div>
 				<div class="grid max-w-3xl gap-10 sm:grid-cols-2 sm:gap-8">
@@ -970,7 +982,7 @@
 									<path d="M0 300V250L125 105L240 245L300 175L400 280V300Z" />
 								</svg>
 							</div>
-							<div class="pt-4">
+							<div class="pt-5 sm:pt-6">
 								<h4
 									class="display-5 underline decoration-[color-mix(in_oklab,currentColor_30%,transparent)] decoration-[0.0625em] underline-offset-[0.15em] transition-colors group-hover/card:decoration-current group-active/card:decoration-current"
 								>
@@ -1001,7 +1013,38 @@
 									<path d="M0 300V250L125 105L240 245L300 175L400 280V300Z" />
 								</svg>
 							</div>
-							<div class="p-5 sm:p-6">
+							<div class="p-6 sm:p-8">
+								<h4
+									class="display-5 underline decoration-[color-mix(in_oklab,currentColor_30%,transparent)] decoration-[0.0625em] underline-offset-[0.15em] transition-colors group-hover/card:decoration-current group-active/card:decoration-current"
+								>
+									Card title
+								</h4>
+								<p class="pt-1 body-base text-(--muted-foreground)">
+									An optional description adds context below the title.
+								</p>
+							</div>
+						</a>
+					</div>
+
+					<div id="card-boxed" class="min-w-0 space-y-4">
+						<h3 class="text-sm text-(--muted-foreground)">Boxed</h3>
+						<!-- The muted color with the image radius frames media and text, without lines. ew-muted-surface swaps background and muted for its children. The media runs edge to edge at the top, and the text sits in padding. In a grid, add h-full so frames in a row share one height. -->
+						<a
+							href="#card"
+							class="ew-card group/card ew-muted-surface block min-w-0 overflow-hidden rounded-(--image-border-radius) outline-2 outline-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--editing)"
+						>
+							<div class="aspect-4/3 overflow-hidden bg-(--muted)">
+								<svg
+									class="h-full w-full text-(--stroke)"
+									viewBox="0 0 400 300"
+									fill="currentColor"
+									aria-hidden="true"
+								>
+									<circle cx="285" cy="85" r="28" />
+									<path d="M0 300V250L125 105L240 245L300 175L400 280V300Z" />
+								</svg>
+							</div>
+							<div class="p-6 sm:p-8">
 								<h4
 									class="display-5 underline decoration-[color-mix(in_oklab,currentColor_30%,transparent)] decoration-[0.0625em] underline-offset-[0.15em] transition-colors group-hover/card:decoration-current group-active/card:decoration-current"
 								>
@@ -1348,7 +1391,7 @@
 						a stroke border, so their children need no surface class.
 					</p>
 				</div>
-				<div class="grid items-start gap-5 sm:grid-cols-2 sm:gap-7 lg:max-w-5xl lg:grid-cols-3">
+				<div class="grid items-start gap-grid sm:grid-cols-2 lg:max-w-5xl lg:grid-cols-3">
 					<div class="ew-muted-surface rounded-(--image-border-radius) px-6 py-8 sm:px-8 sm:py-10">
 						<div class="flex flex-col items-center gap-5 text-center text-balance sm:gap-7">
 							<div class="inline-block bg-(--muted) px-2.5 py-1">
