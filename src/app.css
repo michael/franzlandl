@@ -63,57 +63,61 @@
 another set, and everything inside follows its tokens. */
 :root,
 .ew-colorset-1 {
+	/* Scrollbars and other browser controls. */
+	color-scheme: dark;
 	/* Main page background color. */
-	--background: oklch(100% 0 0);
+	--background: oklch(0% 0 0);
 	/* Main text and foreground color. */
-	--foreground: oklch(0% 0 0);
+	--foreground: oklch(100% 0 0);
 	/* Subtle background for secondary surfaces and hover states. */
-	--muted: oklch(98% 0 0);
+	--muted: oklch(20% 0 0);
 	/* Color for borders, dividers, and other visual lines. */
-	--stroke: oklch(92% 0 0);
+	--stroke: oklch(32% 0 0);
 	/* Text color for secondary or de-emphasized content. */
-	--muted-foreground: oklch(55% 0 0);
+	--muted-foreground: oklch(72% 0 0);
 	/* Accent for accented actions and highlights: your choice, such as the foreground or a brand color. */
-	--accent: oklch(40.5% 0 0);
+	--accent: oklch(79% 0 0);
 	/* Text color used on the accent color. */
 	--accent-foreground: var(--background);
 
 	/* Primary accent for active editing controls, carets, and selections. */
-	--editing: oklch(55.8% 0.185 282);
+	--editing: oklch(75% 0.13 282);
 	/* Low-opacity version of the editing accent for passive highlights. */
-	--editing-muted: oklch(from var(--editing) l c h / 0.1);
+	--editing-muted: oklch(from var(--editing) l c h / 0.25);
 	/* Foreground color for content displayed on the editing accent. */
 	--editing-foreground: var(--background);
 }
 
 /* Color set 2: color set 1 with background and muted swapped, so muted boxes, such as eyebrows, turn
-white. Text on the accent and editing colors stays white, as in color set 1. */
+black. Text on the accent and editing colors stays black, as in color set 1. */
 .ew-colorset-2 {
-	--background: oklch(98% 0 0);
-	--foreground: oklch(0% 0 0);
-	--muted: oklch(100% 0 0);
-	--stroke: oklch(90% 0 0);
-	--muted-foreground: oklch(52% 0 0);
-	--accent: oklch(40.5% 0 0);
-	--accent-foreground: oklch(100% 0 0);
-	--editing: oklch(55.8% 0.185 282);
-	--editing-muted: oklch(from var(--editing) l c h / 0.1);
-	--editing-foreground: oklch(100% 0 0);
-}
-
-/* Color set 3: color set 1 inverted, white on black, for sections that stand out. Muted is a dark
-grey, muted foreground a light grey, the accent a lighter grey and editing a lighter purple, to keep
-their contrast. */
-.ew-colorset-3 {
-	--background: oklch(0% 0 0);
+	color-scheme: dark;
+	--background: oklch(20% 0 0);
 	--foreground: oklch(100% 0 0);
-	--muted: oklch(20% 0 0);
-	--stroke: oklch(32% 0 0);
-	--muted-foreground: oklch(72% 0 0);
+	--muted: oklch(0% 0 0);
+	--stroke: oklch(38% 0 0);
+	--muted-foreground: oklch(75% 0 0);
 	--accent: oklch(79% 0 0);
-	--accent-foreground: var(--background);
+	--accent-foreground: oklch(0% 0 0);
 	--editing: oklch(75% 0.13 282);
 	--editing-muted: oklch(from var(--editing) l c h / 0.25);
+	--editing-foreground: oklch(0% 0 0);
+}
+
+/* Color set 3: color set 1 inverted, black on white, for sections that stand out. Muted is a light
+grey, muted foreground a mid grey, the accent a dark grey and editing a darker purple, to keep
+their contrast. */
+.ew-colorset-3 {
+	color-scheme: light;
+	--background: oklch(100% 0 0);
+	--foreground: oklch(0% 0 0);
+	--muted: oklch(98% 0 0);
+	--stroke: oklch(92% 0 0);
+	--muted-foreground: oklch(55% 0 0);
+	--accent: oklch(40.5% 0 0);
+	--accent-foreground: var(--background);
+	--editing: oklch(55.8% 0.185 282);
+	--editing-muted: oklch(from var(--editing) l c h / 0.1);
 	--editing-foreground: var(--background);
 }
 
